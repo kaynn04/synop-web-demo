@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { FormEvent, useMemo, useState } from "react";
 
 type View = "home" | "inventory" | "lending" | "outside";
@@ -31,7 +30,7 @@ const navItems: { id: View; label: string; mark: string }[] = [
 function AppMark({ small = false }: { small?: boolean }) {
   return (
     <span className={small ? "app-mark app-mark-small" : "app-mark"} aria-hidden="true">
-      <Image src="/synop-logo.png" alt="" fill sizes={small ? "36px" : "44px"} priority={!small} />
+      <img src="/synop-logo.png" alt="" />
     </span>
   );
 }
@@ -145,36 +144,19 @@ export function DemoApp() {
           <p>This sample workspace resets when you refresh. Add an item, return a loan, or complete a packing list.</p>
         </div>
 
-        <div className="demo-shell">
-          <aside className="demo-sidebar">
-            <div className="demo-brand"><AppMark small /><span>Synop</span></div>
-            <div className="demo-profile"><span>AK</span><div><b>Alex&apos;s home</b><small>Demo workspace</small></div></div>
-            <nav aria-label="Demo navigation">
-              {navItems.map((item) => (
-                <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => setView(item.id)}>
-                  <span>{item.mark}</span>{item.label}{item.id === "lending" && !returned ? <i>1</i> : null}
-                </button>
-              ))}
-            </nav>
-            <div className="privacy-note"><span>✓</span><div><b>Private by design</b><small>This demo saves nothing.</small></div></div>
-          </aside>
-
-          <section className="demo-content">
-            <div className="demo-topbar">
-              <div className="demo-mobile-brand"><AppMark small /><b>Synop</b></div>
-              <div className="demo-nav-mobile">
-                {navItems.map((item) => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => setView(item.id)}>{item.label}</button>)}
-              </div>
-              <button className="appearance" aria-label="Appearance">☼</button>
-            </div>
-            {view === "home" && <Overview onNavigate={setView} />}
-            {view === "inventory" && (
-              <Inventory items={filtered} search={search} setSearch={setSearch} onAdd={() => setShowAdd(true)} onSelect={(name) => showToast(`${name} is saved in your inventory`)} />
-            )}
-            {view === "lending" && <Lending returned={returned} onReturn={() => { setReturned(true); showToast("Loan marked as returned"); }} />}
-            {view === "outside" && <Outside checked={checked} setChecked={setChecked} onComplete={() => showToast("Everything is packed — you’re ready!")} />}
-          </section>
-        </div>
+        <MobileReplica
+          view={view}
+          setView={setView}
+          items={filtered}
+          search={search}
+          setSearch={setSearch}
+          returned={returned}
+          onReturn={() => { setReturned(true); showToast("Loan marked as returned"); }}
+          checked={checked}
+          setChecked={setChecked}
+          onAdd={() => setShowAdd(true)}
+          notify={showToast}
+        />
       </section>
 
       <section className="features" id="features">
@@ -206,6 +188,181 @@ export function DemoApp() {
       )}
       {toast && <div className="toast" role="status"><span>✓</span>{toast}</div>}
     </main>
+  );
+}
+
+function MobileReplica({
+  view,
+  setView,
+  items,
+  search,
+  setSearch,
+  returned,
+  onReturn,
+  checked,
+  setChecked,
+  onAdd,
+  notify,
+}: {
+  view: View;
+  setView: (view: View) => void;
+  items: Item[];
+  search: string;
+  setSearch: (value: string) => void;
+  returned: boolean;
+  onReturn: () => void;
+  checked: boolean[];
+  setChecked: (value: boolean[]) => void;
+  onAdd: () => void;
+  notify: (message: string) => void;
+}) {
+  const [dark, setDark] = useState(false);
+  const [segment, setSegment] = useState<"today" | "activity" | "alerts">("today");
+  const [quickAdd, setQuickAdd] = useState(false);
+  const [outsideOpen, setOutsideOpen] = useState(false);
+  const spaces = [
+    { name: "Garage", detail: "12 items · 3 containers", tone: "#6b7f99" },
+    { name: "Home office", detail: "8 items · 2 containers", tone: "#9b72cb" },
+    { name: "Bedroom", detail: "7 items · 1 container", tone: "#c08a3a" },
+    { name: "Kitchen", detail: "10 items · 2 containers", tone: "#6b9e7a" },
+  ];
+
+  const selectTab = (next: View) => {
+    setOutsideOpen(false);
+    setView(next);
+  };
+
+  const togglePacked = (index: number) => {
+    setChecked(checked.map((value, itemIndex) => itemIndex === index ? !value : value));
+  };
+
+  return (
+    <div className="replica-stage">
+      <aside className="replica-guide">
+        <span className="kicker">MOBILE-FAITHFUL DEMO</span>
+        <h3>The same Synop experience.</h3>
+        <p>This preview follows the actual app&apos;s portrait layout, floating navigation, cards, spacing, and colors.</p>
+        <div className="guide-point"><b>1</b><span>Use the four tabs like the Android app.</span></div>
+        <div className="guide-point"><b>2</b><span>Tap the center button to add sample data.</span></div>
+        <div className="guide-point"><b>3</b><span>Try search, lending, and Outside Sessions.</span></div>
+        <div className="demo-disclaimer"><span>✓</span><div><b>Safe demo mode</b><small>Changes reset when the page refreshes.</small></div></div>
+      </aside>
+
+      <div className={`synop-device ${dark ? "is-dark" : ""}`}>
+        <div className="device-status"><span>9:41</span><span>● ● ▰</span></div>
+        <div className="synop-screen">
+          {view === "home" && (
+            <div className="app-page home-page">
+              <div className="app-header home-header">
+                <div><small>Good morning</small><h3>Alex</h3></div>
+                <div className="header-actions">
+                  <button onClick={() => notify("QR scanning is available in the Android app")} aria-label="QR scanner"><i className="qr-symbol" /></button>
+                  <button onClick={() => notify("Voice input is available in the Android app")} aria-label="Voice input">●</button>
+                  <button onClick={() => setDark(!dark)} aria-label="Toggle appearance">{dark ? "☀" : "☾"}</button>
+                  <button onClick={() => notify("Settings preview") } aria-label="Settings">⚙</button>
+                </div>
+              </div>
+              <div className="mobile-stats">
+                <button onClick={() => selectTab("inventory")}><b>{48 + Math.max(0, items.length - initialItems.length)}</b><span>Items</span></button>
+                <button onClick={() => selectTab("inventory")}><b>6</b><span>Spaces</span></button>
+                <button onClick={() => selectTab("inventory")}><b>9</b><span>Containers</span></button>
+              </div>
+              <button className="priority-card" onClick={() => setOutsideOpen(true)}>
+                <span className="app-icon suitcase-symbol">▣</span>
+                <span><small>CURRENT FOCUS</small><b>Weekend camping</b><em>{checked.filter(Boolean).length}/4 items checked</em></span><strong>›</strong>
+              </button>
+              <div className="mobile-segments">
+                {(["today", "activity", "alerts"] as const).map((item) => <button key={item} className={segment === item ? "active" : ""} onClick={() => setSegment(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}
+              </div>
+              {segment === "today" && <>
+                <div className="mobile-section-title"><b>Outside</b><button onClick={() => { setView("outside"); setOutsideOpen(true); }}>View</button></div>
+                <button className="mobile-card outside-summary" onClick={() => { setView("outside"); setOutsideOpen(true); }}>
+                  <div><span className="active-dot" /><b>Weekend camping</b><i>Active</i></div>
+                  <div className="mobile-progress"><span style={{ width: `${checked.filter(Boolean).length * 25}%` }} /></div>
+                  <small>{checked.filter(Boolean).length}/4 items checked</small>
+                </button>
+                {!returned && <><div className="mobile-section-title"><b>Lending</b><button onClick={() => selectTab("lending")}>View all</button></div><button className="mobile-card compact-row" onClick={() => selectTab("lending")}><span className="active-dot purple"/><span><b>Jamie Martinez</b><small>Cordless drill · Due Jul 18</small></span><strong>›</strong></button></>}
+              </>}
+              {segment === "activity" && <><div className="mobile-section-title"><b>Recently added</b><button onClick={() => selectTab("inventory")}>Spaces</button></div><div className="mobile-card recent-mobile">{items.slice(0,4).map(item => <button key={item.id} onClick={() => notify(`${item.name} · ${item.location}`)}><span className={`item-icon ${item.tone}`}>{item.name[0]}</span><span><b>{item.name}</b><small>{item.location} › {item.detail.split(" · ")[0]}</small></span><em>›</em></button>)}</div></>}
+              {segment === "alerts" && <div className="mobile-empty"><span>✓</span><b>No urgent alerts</b><p>Your warranties and lending due dates look good.</p></div>}
+            </div>
+          )}
+
+          {view === "inventory" && (
+            <div className="app-page spaces-page">
+              <div className="app-header"><div><h2>Spaces</h2><p>Organize your belongings</p></div><button className="app-primary-pill" onClick={() => { setQuickAdd(true); }}>+ Add Space</button></div>
+              <label className="mobile-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search items & containers across all spaces..." />{search && <button onClick={() => setSearch("")}>×</button>}</label>
+              {search ? <>
+                <div className="space-controls"><span>{items.length} result{items.length !== 1 ? "s" : ""} for “{search}”</span></div>
+                <div className="space-stack">{items.map(item => <button className="space-card" key={item.id} onClick={() => notify(`${item.name} is in ${item.location}`)}><span className="space-icon">{item.name[0]}</span><span><b>{item.name}</b><small>{item.location} › {item.detail.split(" · ")[0]}</small></span><strong>›</strong></button>)}</div>
+              </> : <>
+                <div className="space-controls"><span>YOUR SPACES</span><div><button>☷</button><button>▦</button><button>Filter⌄</button></div></div>
+                <div className="space-stack">{spaces.map(space => <button className="space-card" key={space.name} onClick={() => notify(`${space.name}: ${space.detail}`)}><span className="space-color" style={{ background: space.tone }} /><span><b>{space.name}</b><small>{space.detail}</small></span><strong>›</strong></button>)}</div>
+              </>}
+            </div>
+          )}
+
+          {view === "lending" && (
+            <div className="app-page lending-page">
+              <div className="app-header"><div><h2>Lending</h2><p>Track items you&apos;ve lent out</p></div><div className="app-header-buttons"><button>↶</button><button className="app-primary-pill" onClick={() => { setQuickAdd(true); }}>+ Lend Item</button></div></div>
+              {!returned ? <>
+                <label className="mobile-search"><span>⌕</span><input placeholder="Search items or borrowers..." /></label>
+                <div className="space-controls"><span>1 active item</span><div><button>☷</button><button>▦</button><button>Sort⌄</button></div></div>
+                <article className="lending-mobile-card">
+                  <div className="loan-top"><span className="active-dot purple"/><span><b>Cordless drill</b><small>Lent to Jamie Martinez</small><em>Due Jul 18 · 3 days</em></span><strong>›</strong></div>
+                  <button onClick={onReturn}><img src="/app-icons/actions/returned.png" alt="" />Mark as returned</button>
+                </article>
+              </> : <div className="mobile-empty tall"><span>✓</span><b>No Active Lendings</b><p>Lend an item from any space to start tracking.</p><button onClick={() => setQuickAdd(true)}>+ Choose an Item to Lend</button></div>}
+            </div>
+          )}
+
+          {view === "outside" && !outsideOpen && (
+            <div className="app-page tools-page">
+              <div className="app-header"><div><h2>Tools</h2><p>Utilities connected to your inventory</p></div></div>
+              <span className="tool-label">AVAILABLE</span>
+              <div className="tool-stack">
+                <button onClick={() => setOutsideOpen(true)}><span className="tool-icon blue-tool">▣</span><span><b>Outside Sessions</b><small>Track items you&apos;ve taken out of the house with a checklist.</small></span><strong>›</strong></button>
+                <button onClick={() => notify("QR scanner is available in the Android app")}><span className="tool-icon violet-tool">▦</span><span><b>QR scanner</b><small>Create printable QR labels and scan QR or product barcodes.</small></span><strong>›</strong></button>
+                <button onClick={() => notify("Barcode Scanner is available in the Android app")}><span className="tool-icon orange-tool">▥</span><span><b>Barcode Scanner</b><small>Scan a barcode again to find saved items instantly.</small></span><strong>›</strong></button>
+                <button onClick={() => notify("Warranty Tracker is available in the Android app")}><span className="tool-icon amber-tool">◆</span><span><b>Warranty Tracker</b><small>Attach expiry dates and get notified before warranties end.</small></span><strong>›</strong></button>
+              </div>
+              <span className="tool-label coming">COMING SOON</span>
+              <div className="tool-stack disabled-tools"><button><span className="tool-icon green-tool">☷</span><span><b>Packing List Builder <i>Soon</i></b><small>Generate a ready-to-share packing list.</small></span></button></div>
+            </div>
+          )}
+
+          {view === "outside" && outsideOpen && (
+            <div className="app-page outside-page">
+              <div className="app-header"><div className="back-title"><button onClick={() => setOutsideOpen(false)}>‹</button><div><h2>Outside</h2><p>Check items before leaving and going home</p></div></div><button className="history-pill">History</button></div>
+              <article className="outside-mobile-card">
+                <div className="outside-title"><span className="active-dot"/><b>Weekend camping</b><i>{checked.every(Boolean) ? "Ready" : "Active"}</i><strong>›</strong></div>
+                <div className="dual-progress"><div><span><small>Leaving</small><b>{checked.filter(Boolean).length}/4</b></span><div className="mobile-progress"><em style={{ width: `${checked.filter(Boolean).length*25}%` }}/></div></div><div><span><small>Going home</small><b>0/4</b></span><div className="mobile-progress"><em style={{ width: "0%" }}/></div></div></div>
+                <div className="outside-checklist">{["Camping stove","Tent","Camera","First-aid kit"].map((name,index) => <button key={name} onClick={() => togglePacked(index)}><span className={checked[index] ? "done" : ""}>{checked[index] ? "✓" : ""}</span><b>{name}</b></button>)}</div>
+              </article>
+              <button className="continue-button" onClick={() => checked.every(Boolean) ? notify("Everything is checked. You’re ready to go!") : notify(`${4-checked.filter(Boolean).length} items still need checking`)}>✓ Continue Checklist</button>
+              <div className="recent-heading"><span>↶</span><b>RECENT SESSIONS</b></div>
+              <div className="mobile-card compact-row"><span className="active-dot green-dot"/><span><b>Beach day</b><small>Completed Jul 10</small></span><strong>›</strong></div>
+            </div>
+          )}
+        </div>
+
+        <nav className="floating-mobile-tabs" aria-label="Synop demo tabs">
+          <button className={view === "home" ? "active" : ""} onClick={() => selectTab("home")} aria-label="Home"><img src="/app-icons/tabs/home.png" alt=""/><i /></button>
+          <button className={view === "inventory" ? "active" : ""} onClick={() => selectTab("inventory")} aria-label="Spaces"><img src="/app-icons/tabs/spaces.png" alt=""/><i /></button>
+          <button className="mobile-plus" onClick={() => setQuickAdd(true)} aria-label="Add">+</button>
+          <button className={view === "lending" ? "active" : ""} onClick={() => selectTab("lending")} aria-label="Lending"><img src="/app-icons/tabs/lending.png" alt=""/><i /></button>
+          <button className={view === "outside" ? "active" : ""} onClick={() => selectTab("outside")} aria-label="Tools"><img src="/app-icons/tabs/tools.png" alt=""/><i /></button>
+        </nav>
+
+        {quickAdd && <div className="mobile-sheet-backdrop" onMouseDown={() => setQuickAdd(false)}><div className="mobile-action-sheet" onMouseDown={(event) => event.stopPropagation()}><span className="sheet-handle"/><div className="sheet-title"><b>Quick Add</b><button onClick={() => setQuickAdd(false)}>×</button></div>{[
+          ["Add Space","Create a new storage space","S"],
+          ["Add Container","Add a container inside a space","C"],
+          ["Add Item","Track a new item","I"],
+          ["Lend","Lend an item to someone","L"],
+        ].map(([title,description,mark]) => <button className="sheet-action" key={title} onClick={() => { setQuickAdd(false); if(title === "Add Item") onAdd(); else if(title === "Lend") selectTab("lending"); else notify(`${title} is available in the full Android app`); }}><span>{mark}</span><span><b>{title}</b><small>{description}</small></span><strong>›</strong></button>)}</div></div>}
+        <div className="device-home-indicator" />
+      </div>
+    </div>
   );
 }
 
