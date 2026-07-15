@@ -10,9 +10,9 @@ export const metadata: Metadata = {
     title: "Synop — Find it. Track it. Bring it back.",
     description: "A private, offline-first inventory companion for the things you keep, lend, and take outside.",
     type: "website",
-    images: [{ url: "/og.png", width: 1732, height: 909, alt: "Synop — Everything you own, exactly where it belongs" }],
+    images: [{ url: "/og-v2.png", width: 1734, height: 907, alt: "Synop — Try Synop first. Then take it everywhere." }],
   },
-  twitter: { card: "summary_large_image", images: ["/og.png"] },
+  twitter: { card: "summary_large_image", images: ["/og-v2.png"] },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

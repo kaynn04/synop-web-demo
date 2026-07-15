@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import { MobileReplica } from "./MobileReplica";
 
 type View = "home" | "inventory" | "lending" | "outside";
 
@@ -90,17 +91,17 @@ export function DemoApp() {
 
       <section className="hero" id="top">
         <div className="hero-copy">
-          <div className="eyebrow"><span className="status-dot" /> Now in open beta on Android</div>
-          <h1>Everything you own.<br /><em>Exactly where it belongs.</em></h1>
-          <p className="hero-lede">Synop is a private, offline-first inventory companion for the things you keep, lend, and take outside.</p>
+          <div className="eyebrow"><span className="status-dot" /> Now welcoming closed testers</div>
+          <h1>Try Synop first.<br /><em>Then take it everywhere.</em></h1>
+          <p className="hero-lede">Explore a mobile-faithful preview: create spaces, organize items inside containers, and track every item you lend.</p>
           <div className="hero-actions">
             <button className="button button-primary" onClick={goToDemo}>Explore the live demo <span>→</span></button>
-            <a className="text-link" href="https://play.google.com/store/apps/details?id=com.kaynn.synop" target="_blank" rel="noreferrer">View on Google Play <span>↗</span></a>
+            <a className="text-link" href="https://forms.gle/bNZRBKM79u4YkWQQ7" target="_blank" rel="noreferrer">Register as a closed tester <span>↗</span></a>
           </div>
           <div className="trust-row">
-            <span><b>●</b> Works offline</span>
-            <span><b>●</b> No account needed</span>
-            <span><b>●</b> Your data stays yours</span>
+            <span><b>●</b> Mobile-faithful preview</span>
+            <span><b>●</b> No sign-up to try</span>
+            <span><b>●</b> Sample data only</span>
           </div>
         </div>
         <div className="hero-visual" aria-label="Synop product preview">
@@ -140,21 +141,13 @@ export function DemoApp() {
 
       <section className="demo-section" id="demo">
         <div className="section-heading">
-          <div><span className="kicker">INTERACTIVE PREVIEW</span><h2>Try Synop right here.</h2></div>
-          <p>This sample workspace resets when you refresh. Add an item, return a loan, or complete a packing list.</p>
+          <div><span className="kicker">INTERACTIVE PREVIEW</span><h2>Try the actual Synop flow.</h2></div>
+          <p>Create a Space, organize its containers and items, then lend something to a friend. Everything resets when you refresh.</p>
         </div>
 
         <MobileReplica
           view={view}
           setView={setView}
-          items={filtered}
-          search={search}
-          setSearch={setSearch}
-          returned={returned}
-          onReturn={() => { setReturned(true); showToast("Loan marked as returned"); }}
-          checked={checked}
-          setChecked={setChecked}
-          onAdd={() => setShowAdd(true)}
           notify={showToast}
         />
       </section>
@@ -165,13 +158,14 @@ export function DemoApp() {
           <article><span className="feature-number">01</span><div><h3>Organize your way</h3><p>Build spaces and containers that match your real home—from rooms to drawers.</p></div></article>
           <article><span className="feature-number">02</span><div><h3>Track every handoff</h3><p>Record borrowed items and due dates without chasing messages or memory.</p></div></article>
           <article><span className="feature-number">03</span><div><h3>Take it. Check it. Return it.</h3><p>Turn a group of belongings into a reusable checklist for any trip outside.</p></div></article>
-          <article><span className="feature-number">04</span><div><h3>Private and offline</h3><p>No account, no cloud dependency. Your personal inventory stays on your device.</p></div></article>
+          <article><span className="feature-number">04</span><div><h3>Save for your wishlist</h3><p>Plan future purchases and follow your savings progress alongside the things you already own.</p></div></article>
+          <article><span className="feature-number">05</span><div><h3>Private and offline</h3><p>No account, no cloud dependency. Your personal inventory stays on your device.</p></div></article>
         </div>
       </section>
 
       <section className="cta-section">
         <div><span className="kicker">READY WHEN YOU ARE</span><h2>Give every thing<br />a place to belong.</h2></div>
-        <div><p>Try the complete Android app and help shape Synop while it is in open beta.</p><a className="button button-light" href="https://play.google.com/store/apps/details?id=com.kaynn.synop" target="_blank" rel="noreferrer">Join the open beta <span>↗</span></a></div>
+        <div><p>Help shape Synop before release. Register your interest, then we&apos;ll guide you into the closed Android test.</p><a className="button button-light" href="https://forms.gle/bNZRBKM79u4YkWQQ7" target="_blank" rel="noreferrer">Register as a closed tester <span>↗</span></a></div>
       </section>
 
       <footer><a className="brand" href="#top"><AppMark small /><span>Synop</span></a><p>Personal inventory, without the clutter.</p><span>© 2026 Synop</span></footer>
@@ -191,7 +185,7 @@ export function DemoApp() {
   );
 }
 
-function MobileReplica({
+function LegacyMobileReplica({
   view,
   setView,
   items,
