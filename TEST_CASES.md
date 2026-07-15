@@ -12,6 +12,8 @@ A release passes only when:
 - The browser console contains no red errors during the core flow.
 - The deployed URL works on both desktop and a real mobile browser.
 
+The Vercel project should use the repository-root settings committed in `vercel.json`: Next.js framework, `npm install`, and `npm run build`. Do not override the output directory; Vercel manages the Next.js output automatically.
+
 Record the result as `PASS`, `FAIL`, or `BLOCKED`. For failures, save a screenshot, browser name, device, URL, and exact reproduction steps.
 
 ## Environment matrix
@@ -201,4 +203,3 @@ Expected: No red console errors occur. Required page, JavaScript, CSS, font, and
 - Priority 1 result:
 - Known issues accepted for release:
 - Final decision: PASS / FAIL
-
